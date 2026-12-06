@@ -11,7 +11,7 @@
 // Play the game locally with:
 //   node serve.ts        then open http://localhost:8080
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, DossierError } from './vendor/makefun-game.ts';
@@ -33,13 +33,23 @@ const caps: DossierCaps = {
 };
 
 function stageAssets(): void {
+  const gameSource = join(rootDir, 'game');
+  if (!existsSync(gameSource)) {
+    console.error(`${GAME_TITLE}: game directory not found at ${gameSource}. Nothing was staged.`);
+    console.error('Restore the game/ folder next to main.ts, then run this program again.');
+    process.exit(1);
+  }
   mkdirSync(outputDir, { recursive: true });
-  cpSync(join(rootDir, 'game'), join(outputDir, 'game'), { recursive: true });
+  cpSync(gameSource, join(outputDir, 'game'), { recursive: true });
   const shotsSource = join(rootDir, 'screenshots');
   if (existsSync(shotsSource)) {
     mkdirSync(join(outputDir, 'screenshots'), { recursive: true });
     cpSync(shotsSource, join(outputDir, 'screenshots'), { recursive: true });
   }
+  const gameFileCount = readdirSync(join(outputDir, 'game'), { recursive: true }).length;
+  const shotDir = join(outputDir, 'screenshots');
+  const shotCount = existsSync(shotDir) ? readdirSync(shotDir).length : 0;
+  console.log(`${GAME_TITLE}: staged ${gameFileCount} game files and ${shotCount} screenshots into ${outputDir}.`);
 }
 
 function writeDossier(): boolean {

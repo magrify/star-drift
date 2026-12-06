@@ -95,6 +95,12 @@ function runGame() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && screen === SCREEN_PLAY) { screen = SCREEN_PAUSED; announce('Paused.'); }
   });
+  // visibilitychange covers a hidden tab, but not a visible tab in a window that
+  // lost focus (for example after clicking a second monitor). Pause on blur too,
+  // so the ship never drifts unattended while the player is elsewhere.
+  window.addEventListener('blur', () => {
+    if (screen === SCREEN_PLAY) { screen = SCREEN_PAUSED; announce('Paused.'); }
+  });
   announce('Star Drift. Press Space or click to launch.');
   requestAnimationFrame(frame);
 }
